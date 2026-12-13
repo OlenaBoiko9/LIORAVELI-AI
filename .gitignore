@@ -1,0 +1,15 @@
+# Private files
+private/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+# Local startup configuration
+/start.ps1
