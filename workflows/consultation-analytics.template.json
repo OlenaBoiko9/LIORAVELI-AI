@@ -1,0 +1,379 @@
+{
+    "name":  "LIORAVELI AI — Consultation Analytics",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "operation":  "appendOrUpdate",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "",
+                                                            "mode":  "url"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "Consultations",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Event ID":  "={{ $json.id }}",
+                                                                       "Created At":  "={{ DateTime.fromISO($json.created).setZone(\u0027Europe/Kyiv\u0027).toFormat(\u0027yyyy-MM-dd HH:mm:ss\u0027) }}",
+                                                                       "Date":  "={{ DateTime.fromISO($json.start.dateTime).setZone(\u0027Europe/Kyiv\u0027).toFormat(\u0027yyyy-MM-dd\u0027) }}",
+                                                                       "Start Time":  "={{ DateTime.fromISO($json.start.dateTime).setZone(\u0027Europe/Kyiv\u0027).toFormat(\u0027HH:mm\u0027) }}",
+                                                                       "End Time":  "={{ DateTime.fromISO($json.end.dateTime).setZone(\u0027Europe/Kyiv\u0027).toFormat(\u0027HH:mm\u0027) }}",
+                                                                       "Duration":  "={{ DateTime.fromISO($json.end.dateTime).diff(DateTime.fromISO($json.start.dateTime), \u0027minutes\u0027).minutes }}",
+                                                                       "Topic":  "={{ $json.summary }}",
+                                                                       "Status":  "={{ $json.status }}"
+                                                                   },
+                                                         "matchingColumns":  [
+                                                                                 "Event ID"
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Event ID",
+                                                                            "displayName":  "Event ID",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Created At",
+                                                                            "displayName":  "Created At",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Date",
+                                                                            "displayName":  "Date",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Start Time",
+                                                                            "displayName":  "Start Time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "End Time",
+                                                                            "displayName":  "End Time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Duration",
+                                                                            "displayName":  "Duration",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Topic",
+                                                                            "displayName":  "Topic",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Status",
+                                                                            "displayName":  "Status",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       -288,
+                                       -112
+                                   ],
+                      "id":  "d5651f62-7cb2-439f-92b5-01dbc50b0141",
+                      "name":  "Upsert Consultation Record"
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "calendarId":  {
+                                                            "__rl":  true,
+                                                            "value":  "",
+                                                            "mode":  "list"
+                                                        },
+                                         "triggerOn":  "eventUpdated",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendarTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -288,
+                                       80
+                                   ],
+                      "id":  "c48b22f9-f22d-4aeb-b0ee-799e17dfa41a",
+                      "name":  "Consultation Updated"
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "calendarId":  {
+                                                            "__rl":  true,
+                                                            "value":  "",
+                                                            "mode":  "list"
+                                                        },
+                                         "triggerOn":  "eventCreated",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendarTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -464,
+                                       -112
+                                   ],
+                      "id":  "86cec8d5-c52a-4836-af12-e12ab37dd694",
+                      "name":  "Consultation Created"
+                  },
+                  {
+                      "parameters":  {
+                                         "pollTimes":  {
+                                                           "item":  [
+                                                                        {
+                                                                            "mode":  "everyMinute"
+                                                                        }
+                                                                    ]
+                                                       },
+                                         "calendarId":  {
+                                                            "__rl":  true,
+                                                            "value":  "",
+                                                            "mode":  "list"
+                                                        },
+                                         "triggerOn":  "eventCancelled",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleCalendarTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -16,
+                                       -112
+                                   ],
+                      "id":  "f5825528-a8fe-4603-b2d4-a9c4ac196882",
+                      "name":  "Consultation Cancelled"
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "update",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "",
+                                                            "mode":  "url"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "Consultations",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Event ID":  "={{ $json.id }}",
+                                                                       "Status":  "cancelled"
+                                                                   },
+                                                         "matchingColumns":  [
+                                                                                 "Event ID"
+                                                                             ],
+                                                         "schema":  [
+                                                                        {
+                                                                            "id":  "Event ID",
+                                                                            "displayName":  "Event ID",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "Created At",
+                                                                            "displayName":  "Created At",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Date",
+                                                                            "displayName":  "Date",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Start Time",
+                                                                            "displayName":  "Start Time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "End Time",
+                                                                            "displayName":  "End Time",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Duration",
+                                                                            "displayName":  "Duration",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Topic",
+                                                                            "displayName":  "Topic",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "Status",
+                                                                            "displayName":  "Status",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "string",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "removed":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "row_number",
+                                                                            "displayName":  "row_number",
+                                                                            "required":  false,
+                                                                            "defaultMatch":  false,
+                                                                            "display":  true,
+                                                                            "type":  "number",
+                                                                            "canBeUsedToMatch":  true,
+                                                                            "readOnly":  true,
+                                                                            "removed":  true
+                                                                        }
+                                                                    ],
+                                                         "attemptToConvertTypes":  false,
+                                                         "convertFieldsToString":  false
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4.7,
+                      "position":  [
+                                       176,
+                                       -112
+                                   ],
+                      "id":  "73721354-db65-458f-9248-2c01db24e749",
+                      "name":  "Update Consultation Status"
+                  }
+              ],
+    "connections":  {
+                        "Consultation Updated":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Upsert Consultation Record",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Consultation Created":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "Upsert Consultation Record",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Consultation Cancelled":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Update Consultation Status",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "timezone":  "Europe/Kyiv"
+                 }
+}
