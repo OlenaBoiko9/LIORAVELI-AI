@@ -1,0 +1,148 @@
+{
+  "name": "LIORAVELI AI — Error Handling Lab",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ef955281-75aa-4e07-b90b-429d569de187",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d12bb7e0-4552-4fd1-b4e5-cc086a8e0aec",
+              "name": "scenario",
+              "value": "success",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "097259cb-b9c6-4436-aa13-59e8a4788b4b",
+      "name": "Test Scenario",
+      "notes": "Встановіть scenario = success або service_error перед ручним запуском.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const { scenario } = $input.first().json;\n\nif (scenario === 'service_error') {\n  throw new Error('Симульована помилка сервісу');\n}\n\nif (scenario !== 'success') {\n  throw new Error('Невідомий сценарій. Виберіть success або service_error.');\n}\n\nreturn [{ json: { scenario, result: 'Сервіс успішно обробив запит.' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "5c5fe1e3-cae8-4209-82f9-315ffa0e1fac",
+      "name": "Simulate Service Request",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { scenario, result } = $input.first().json;\n\nreturn [{ json: { scenario, status: 'success', message: result } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        -140
+      ],
+      "id": "337709b7-ff17-47a4-8a59-eda6ee83a16a",
+      "name": "Success Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { scenario } = $('Test Scenario').first().json;\n\nreturn [{ json: {\n  scenario,\n  status: 'fallback',\n  message: 'Сервіс тимчасово недоступний. Спробуйте пізніше.',\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        40
+      ],
+      "id": "93b2c012-c20a-422c-8ceb-c2d96dd38985",
+      "name": "Fallback Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { scenario } = $('Test Scenario').first().json;\nconst { error } = $input.first().json;\nconst message = typeof error === 'string'\n  ? error\n  : (error?.message ?? 'Деталі помилки відсутні.');\n\nreturn [{ json: {\n  timestamp: new Date().toISOString(),\n  level: 'error',\n  scenario,\n  node: 'Simulate Service Request',\n  message,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        220
+      ],
+      "id": "9e041651-8a93-4da8-b19b-ac7567d90c61",
+      "name": "Log Error"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Test Scenario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Scenario": {
+      "main": [
+        [
+          {
+            "node": "Simulate Service Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate Service Request": {
+      "main": [
+        [
+          {
+            "node": "Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

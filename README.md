@@ -496,3 +496,49 @@ GitHub містить шаблони workflows, а не резервні коп�
 
 Обидва workflow є окремими навчальними середовищами.
 Після імпорту необхідно підключити власні Gemini API Credentials.
+
+## Error Handling Lab
+
+**LIORAVELI AI — Error Handling Lab** — навчальний workflow n8n для перевірки поведінки автоматизації в разі збою сервісу. Він імітує запит, демонструє налаштування повторних спроб і спрямовує помилку до резервної відповіді та структурованого журналу. Шаблон імпортується неактивним і працює без зовнішніх API та облікових даних. [Шаблон workflow](workflows/error-handling-lab.template.json).
+
+### Архітектура та вузли
+
+```mermaid
+flowchart LR
+    A["Manual Trigger"] --> B["Test Scenario"]
+    B --> C["Simulate Service Request"]
+    C -->|Успіх| D["Success Response"]
+    C -->|Помилка| E["Fallback Response"]
+    C -->|Помилка| F["Log Error"]
+```
+
+| Вузол | Призначення |
+|---|---|
+| Manual Trigger | Запускає workflow вручну. |
+| Test Scenario | Передає значення `scenario`. Типове значення — `success`. |
+| Simulate Service Request | Повертає тестовий результат для `success` і генерує помилку для `service_error`. |
+| Success Response | Формує JSON зі статусом `success` і повідомленням сервісу. |
+| Fallback Response | Формує JSON зі статусом `fallback` і повідомленням про тимчасову недоступність сервісу. |
+| Log Error | Формує структурований запис помилки у вихідних даних вузла n8n. |
+
+### Повторні спроби (Retry on Fail)
+
+У **Simulate Service Request** увімкнено **Retry on Fail**. Шаблон задає максимум 3 спроби загалом (`maxTries: 3`) і паузу 1000 мс між спробами (`waitBetweenTries: 1000`). Якщо помилка зберігається після налаштованих спроб, параметр **On Error → Continue (using error output)** спрямовує її до обох вузлів гілки помилки.
+
+### Резервна відповідь (Fallback Logic)
+
+**Fallback Response** повертає статус `fallback` і повідомлення «Сервіс тимчасово недоступний. Спробуйте пізніше.» Деталі збою обробляє окремий вузол **Log Error**.
+
+### Журналювання помилок (Error Logging)
+
+**Log Error** формує JSON-запис із полями `timestamp` (час у форматі ISO 8601), `level` (значення `error`), `scenario`, `node` (вузол, що згенерував помилку) і `message`. Запис можна переглянути у вихідних даних цього вузла в n8n.
+
+### Ручний запуск і сценарії тестування
+
+1. Імпортуйте `workflows/error-handling-lab.template.json` у n8n.
+2. У вузлі **Test Scenario** встановіть `scenario` на `success` і натисніть **Execute workflow**. Очікуваний результат — **Success Response** зі статусом `success`. Вузли гілки помилки в цьому запуску не виконуються.
+3. Змініть `scenario` на `service_error` і запустіть workflow ще раз. Перевірте статус `fallback` у **Fallback Response** та запис із повідомленням про симульовану помилку у **Log Error**.
+
+### Підтверджені результати
+
+Практичний запуск у n8n підтвердив обробку симульованої помилки сервісу, спрацювання **Fallback Response** і формування структурованого запису у **Log Error**. Параметри **Retry on Fail** перевірено за шаблоном. Точну кількість фактичних спроб під час запуску окремо не підтверджено.
