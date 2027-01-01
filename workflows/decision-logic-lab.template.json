@@ -1,0 +1,283 @@
+{
+    "name":  "LIORAVELI AI — Decision Logic Lab",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -496,
+                                       -288
+                                   ],
+                      "id":  "701e4895-e2bc-4fca-9149-cb75b35da9f4",
+                      "name":  "When clicking ‘Execute workflow’"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "fbc4c050-73b9-4827-a4b6-e6820bca34b9",
+                                                                                   "leftValue":  "={{ $json.confirmed }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       16,
+                                       -288
+                                   ],
+                      "id":  "de1ecb4d-ffae-412c-9dad-ee4363671351",
+                      "name":  "Check Confirmation"
+                  },
+                  {
+                      "parameters":  {
+                                         "rules":  {
+                                                       "values":  [
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "leftValue":  "={{ $json.intent }}",
+                                                                                                                    "rightValue":  "consultation",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals"
+                                                                                                                                 },
+                                                                                                                    "id":  "a68aec4e-b71f-45fb-b1ac-3e16d432fc44"
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "e36ee98c-6d33-480e-b807-2e1f950050eb",
+                                                                                                                    "leftValue":  "={{ $json.intent }}",
+                                                                                                                    "rightValue":  "lead",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals",
+                                                                                                                                     "name":  "filter.operator.equals"
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      },
+                                                                      {
+                                                                          "conditions":  {
+                                                                                             "options":  {
+                                                                                                             "caseSensitive":  true,
+                                                                                                             "leftValue":  "",
+                                                                                                             "typeValidation":  "strict",
+                                                                                                             "version":  3
+                                                                                                         },
+                                                                                             "conditions":  [
+                                                                                                                {
+                                                                                                                    "id":  "f9de196d-7cb2-434d-93c5-bc019a34c920",
+                                                                                                                    "leftValue":  "={{ $json.intent }}",
+                                                                                                                    "rightValue":  "information",
+                                                                                                                    "operator":  {
+                                                                                                                                     "type":  "string",
+                                                                                                                                     "operation":  "equals",
+                                                                                                                                     "name":  "filter.operator.equals"
+                                                                                                                                 }
+                                                                                                                }
+                                                                                                            ],
+                                                                                             "combinator":  "and"
+                                                                                         }
+                                                                      }
+                                                                  ]
+                                                   },
+                                         "options":  {
+                                                         "fallbackOutput":  "extra"
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.switch",
+                      "typeVersion":  3.4,
+                      "position":  [
+                                       48,
+                                       -128
+                                   ],
+                      "id":  "3f18729b-ce1d-4194-ab97-e1359ef2dc12",
+                      "name":  "Route Client Request"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "46108aa5-21e2-4631-a4b0-bb4448268bf5",
+                                                                                     "name":  "client_name",
+                                                                                     "value":  "Demo Client",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "6439d2b6-0c27-4a37-9436-150ead6e3b06",
+                                                                                     "name":  "confirmed",
+                                                                                     "value":  false,
+                                                                                     "type":  "boolean"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "6e736e9e-6a02-4a02-8a41-c31b027359be",
+                                                                                     "name":  "message",
+                                                                                     "value":  "Яка сьогодні погода?",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.5,
+                      "position":  [
+                                       -304,
+                                       -288
+                                   ],
+                      "id":  "582afce2-d735-4c60-82e8-876f7ccfd94d",
+                      "name":  "Test Client Request"
+                  },
+                  {
+                      "parameters":  {
+                                         "inputText":  "={{ $json.message }}",
+                                         "categories":  {
+                                                            "categories":  [
+                                                                               {
+                                                                                   "category":  "consultation",
+                                                                                   "description":  "Клієнт хоче записатися на консультацію або домовитися про зустріч."
+                                                                               },
+                                                                               {
+                                                                                   "category":  "lead",
+                                                                                   "description":  "Клієнт хоче замовити послугу або розпочати співпрацю."
+                                                                               },
+                                                                               {
+                                                                                   "category":  "information",
+                                                                                   "description":  "Запитання виключно про компанію LIORAVELI AI, її послуги, вартість, умови співпраці та технології, які використовує компанія. Не включати сторонні запитання про погоду, дату, час, політику, побут та інші теми, які не стосуються діяльності компанії."
+                                                                               }
+                                                                           ]
+                                                        },
+                                         "options":  {
+                                                         "fallback":  "other"
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.textClassifier",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -432,
+                                       -48
+                                   ],
+                      "id":  "abd05acb-bf75-4be1-8123-4f048b3711aa",
+                      "name":  "Classify Client Intent"
+                  },
+                  {
+                      "parameters":  {
+                                         "modelName":  "models/gemini-3.1-flash-lite",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -336,
+                                       176
+                                   ],
+                      "id":  "f5f62c1f-5bda-4ceb-900e-f15b26c10811",
+                      "name":  "Google Gemini Chat Model"
+                  }
+              ],
+    "connections":  {
+                        "When clicking ‘Execute workflow’":  {
+                                                                 "main":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Test Client Request",
+                                                                                      "type":  "main",
+                                                                                      "index":  0
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                             },
+                        "Route Client Request":  {
+                                                     "main":  [
+                                                                  [
+
+                                                                  ]
+                                                              ]
+                                                 },
+                        "Test Client Request":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Classify Client Intent",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Classify Client Intent",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Classify Client Intent":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Check Confirmation",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "active":  false
+}

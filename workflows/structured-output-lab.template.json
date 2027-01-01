@@ -1,0 +1,392 @@
+{
+    "name":  "LIORAVELI AI — Structured Output Lab",
+    "nodes":  [
+                  {
+                      "parameters":  {
+
+                                     },
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       -544,
+                                       -256
+                                   ],
+                      "id":  "1cee723f-aee2-436f-8c38-00ea743f045b",
+                      "name":  "When clicking ‘Execute workflow’"
+                  },
+                  {
+                      "parameters":  {
+                                         "assignments":  {
+                                                             "assignments":  [
+                                                                                 {
+                                                                                     "id":  "1e90577c-0156-4a2c-9080-b696930c65a3",
+                                                                                     "name":  "client_name",
+                                                                                     "value":  "Demo Client",
+                                                                                     "type":  "string"
+                                                                                 },
+                                                                                 {
+                                                                                     "id":  "92f5f0d6-fc3e-4e65-9b42-acd9d2409d8f",
+                                                                                     "name":  "message",
+                                                                                     "value":  "Так, підтверджую бронювання консультації на 5 січня 2027 року о 15:00.",
+                                                                                     "type":  "string"
+                                                                                 }
+                                                                             ]
+                                                         },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.set",
+                      "typeVersion":  3.5,
+                      "position":  [
+                                       -352,
+                                       -256
+                                   ],
+                      "id":  "4cc7c425-6f6f-4f73-a754-ad0271d473af",
+                      "name":  "Test Client Message"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=Проаналізуй повідомлення клієнта LIORAVELI AI.\n\nВизнач одну категорію наміру (intent):\n\n- consultation — клієнт хоче записатися на консультацію або домовитися про зустріч.\n- lead — клієнт хоче замовити послугу або розпочати співпрацю.\n- information — запитання виключно про LIORAVELI AI, послуги компанії, вартість, технології та умови співпраці.\n- unknown — сторонні або незрозумілі запитання, які не стосуються діяльності LIORAVELI AI, зокрема про погоду, дату, політику та побут.\n\nВизнач також:\n- date — дату консультації у форматі YYYY-MM-DD;\n- time — час консультації у форматі HH:mm;\n- confirmed — наявність явного підтвердження бронювання.\n\nНе вигадуй відсутніх даних.\nЯкщо дата або час невідомі, повертай null.\nСаме бажання записатися не є підтвердженням бронювання.\nДля сторонніх запитань повертай intent: unknown, date: null, time: null, confirmed: false.\n\nПовідомлення клієнта:\n{{ $json.message }}",
+                                         "hasOutputParser":  true,
+                                         "batching":  {
+
+                                                      }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.chainLlm",
+                      "typeVersion":  1.9,
+                      "position":  [
+                                       -192,
+                                       -256
+                                   ],
+                      "id":  "e6086900-a79c-4476-b3b0-56d9e1c5c532",
+                      "name":  "Extract Client Intent"
+                  },
+                  {
+                      "parameters":  {
+                                         "modelName":  "models/gemini-3.1-flash-lite",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.1,
+                      "position":  [
+                                       -304,
+                                       -48
+                                   ],
+                      "id":  "0526a813-652d-487f-b284-90e8e6493c30",
+                      "name":  "Google Gemini Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "schemaType":  "manual",
+                                         "inputSchema":  "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\"consultation\", \"lead\", \"information\", \"unknown\"]\n    },\n    \"date\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"time\": {\n      \"type\": [\"string\", \"null\"]\n    },\n    \"confirmed\": {\n      \"type\": \"boolean\"\n    }\n  },\n  \"required\": [\"intent\", \"date\", \"time\", \"confirmed\"]\n}"
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.outputParserStructured",
+                      "typeVersion":  1.3,
+                      "position":  [
+                                       -64,
+                                       -48
+                                   ],
+                      "id":  "2c9fe035-ba38-4c09-aa88-eee665ff15ea",
+                      "name":  "Structured Output Parser"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "af0c0a5c-fb52-4f93-9ac7-8d409e1c16cb",
+                                                                                   "leftValue":  "={{ $json.output.intent }}",
+                                                                                   "rightValue":  "consultation",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals",
+                                                                                                    "name":  "filter.operator.equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       176,
+                                       -256
+                                   ],
+                      "id":  "d79d6275-df66-4de4-bdc5-10e1ec1c4219",
+                      "name":  "Is Consultation"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "383ebdad-ae99-4d28-958b-44b5dd903a1c",
+                                                                                   "leftValue":  "={{ $json.output.date }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEmpty",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               },
+                                                                               {
+                                                                                   "id":  "707b3667-1e4e-4808-8f7e-7c8967c786af",
+                                                                                   "leftValue":  "={{ $json.output.time }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "notEmpty",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       400,
+                                       -272
+                                   ],
+                      "id":  "6ad2ee9e-d435-4890-b69c-7644356c20dd",
+                      "name":  "Check Required Fields"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "3dc288d8-3a21-4e46-8294-48aa97e88221",
+                                                                                   "leftValue":  "={{ DateTime.fromFormat($json.output.date + \u0027 \u0027 + $json.output.time, \u0027yyyy-MM-dd HH:mm\u0027, { zone: \u0027Europe/Kyiv\u0027 }).isValid }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       224,
+                                       -48
+                                   ],
+                      "id":  "b2ccc4f4-2508-4847-982a-11962c9eabad",
+                      "name":  "Validate Date and Time"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "4f06f46a-be48-4643-9621-43f9fc3f328e",
+                                                                                   "leftValue":  "={{ DateTime.fromFormat($json.output.date + \u0027 \u0027 + $json.output.time, \u0027yyyy-MM-dd HH:mm\u0027, { zone: \u0027Europe/Kyiv\u0027 }).toMillis() \u003e $now.toMillis() }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       416,
+                                       -48
+                                   ],
+                      "id":  "3d467ae3-ccf7-4ee3-8bce-4ef3a19d23c1",
+                      "name":  "Check Future Date"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict",
+                                                                            "version":  3
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "3907e4a7-b40f-4650-b0e0-a10a4f2b738d",
+                                                                                   "leftValue":  "={{ $json.output.confirmed }}",
+                                                                                   "rightValue":  "",
+                                                                                   "operator":  {
+                                                                                                    "type":  "boolean",
+                                                                                                    "operation":  "true",
+                                                                                                    "singleValue":  true
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.3,
+                      "position":  [
+                                       640,
+                                       -64
+                                   ],
+                      "id":  "30925ce8-0ab2-4ddd-9b98-aa882f638734",
+                      "name":  "Check Confirmation"
+                  }
+              ],
+    "connections":  {
+                        "When clicking ‘Execute workflow’":  {
+                                                                 "main":  [
+                                                                              [
+                                                                                  {
+                                                                                      "node":  "Test Client Message",
+                                                                                      "type":  "main",
+                                                                                      "index":  0
+                                                                                  }
+                                                                              ]
+                                                                          ]
+                                                             },
+                        "Test Client Message":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Extract Client Intent",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "Extract Client Intent",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Structured Output Parser":  {
+                                                         "ai_outputParser":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "Extract Client Intent",
+                                                                                         "type":  "ai_outputParser",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                     },
+                        "Extract Client Intent":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Is Consultation",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Is Consultation":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Check Required Fields",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Validate Date and Time":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Check Future Date",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Check Future Date":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Check Confirmation",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Check Required Fields":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Validate Date and Time",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  }
+                    },
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "active":  false
+}
