@@ -1,0 +1,320 @@
+{
+  "name": "LIORAVELI AI — Human Approval Lab",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f8ece37-af64-4cec-8a80-18fbaf6c4961",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: {\n  request_id: `lab-${$execution.id}`,\n  client_name: 'Olena',\n  requested_discount: 15,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "74eaae2c-60a7-49a0-af70-88be8ebb7bd4",
+      "name": "Test Client Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { request_id, client_name, requested_discount } = $input.first().json;\n\nreturn [{ json: { request_id, client_name, requested_discount } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "3122e29e-e9f6-44c4-9621-a22acf2de0d6",
+      "name": "Prepare Approval"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "incomingAuthentication": "none",
+        "formTitle": "Погодження тестової знижки",
+        "formDescription": "={{ 'Запит ' + $json.request_id + '. Клієнт: ' + $json.client_name + '. Запитана знижка: ' + $json.requested_discount + '%.' }}",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "decision",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "approve"
+                  },
+                  {
+                    "option": "reject"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "comment",
+              "fieldType": "textarea",
+              "requiredField": false
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 2,
+        "resumeUnit": "minutes",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "id": "80d64a08-7d01-492a-8452-b376f66fd03e",
+      "name": "Wait for Human Approval",
+      "webhookId": "4a39abe2-b503-4410-9076-8c683fc3d088"
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "53d78fe2-9b76-42f4-8f3b-9ea4b4054cb7",
+                    "leftValue": "={{ typeof $json.submittedAt === 'string' && typeof $json.decision === 'string' ? $json.decision : '' }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7b6239b7-035d-40ba-822b-9ddb24b102de",
+                    "leftValue": "={{ typeof $json.submittedAt === 'string' && typeof $json.decision === 'string' ? $json.decision : '' }}",
+                    "rightValue": "reject",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reject"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "timeout"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        0
+      ],
+      "id": "a6e4fa73-14db-4c8b-a664-15d870a0870e",
+      "name": "Route Approval Decision"
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Prepare Approval').first().json;\nconst { comment, submittedAt } = $input.first().json;\n\nreturn [{ json: {\n  ...request,\n  decision: 'approve',\n  comment: typeof submittedAt === 'string' && typeof comment === 'string' ? comment : '',\n  status: 'approved',\n  message: 'Менеджер погодив тестову знижку.',\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -180
+      ],
+      "id": "04d5944b-361f-44a8-be0e-c4e326de2b83",
+      "name": "Approved Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Prepare Approval').first().json;\nconst { comment, submittedAt } = $input.first().json;\n\nreturn [{ json: {\n  ...request,\n  decision: 'reject',\n  comment: typeof submittedAt === 'string' && typeof comment === 'string' ? comment : '',\n  status: 'rejected',\n  message: 'Менеджер відхилив тестову знижку.',\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "5e8bbac2-6ba9-4d32-9231-9b87588541e4",
+      "name": "Rejected Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Prepare Approval').first().json;\nconst { comment, submittedAt } = $input.first().json;\n\nreturn [{ json: {\n  ...request,\n  decision: 'timeout',\n  comment: typeof submittedAt === 'string' && typeof comment === 'string' ? comment : '',\n  status: 'timeout',\n  message: 'Валідного рішення не отримано. Знижку не погоджено.',\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        180
+      ],
+      "id": "4dc52693-dbb6-4111-8bcf-a91dd2f4c339",
+      "name": "Timeout Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const { request_id, client_name, requested_discount, decision, comment, status } = $input.first().json;\n\nreturn [{ json: {\n  timestamp: new Date().toISOString(),\n  request_id,\n  client_name,\n  requested_discount,\n  decision,\n  comment,\n  status,\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "id": "1f95efb9-69ee-41a3-878f-678a49327356",
+      "name": "Audit Log"
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Test Client Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Client Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Route Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Approved Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejected Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Timeout Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Response": {
+      "main": [
+        [
+          {
+            "node": "Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rejected Response": {
+      "main": [
+        [
+          {
+            "node": "Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Timeout Response": {
+      "main": [
+        [
+          {
+            "node": "Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
